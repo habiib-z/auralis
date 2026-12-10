@@ -160,8 +160,8 @@ Run the unit test suite and lint:
 
 Every push to `main` runs the GitHub Actions workflow
 ([`.github/workflows/android.yml`](.github/workflows/android.yml)):
-unit tests, lint, then debug + release builds, and publishes the release
-artifacts automatically.
+unit tests, lint, then debug + release builds with downloadable artifacts.
+Pushing a version tag (`v*`) publishes a GitHub Release automatically.
 
 ### Signing a release
 

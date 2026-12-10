@@ -159,7 +159,8 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 
 هر push روی `main` ورک‌فلو GitHub Actions را اجرا می‌کند
 ([`.github/workflows/android.yml`](.github/workflows/android.yml)):
-تست یونیت، لینت، بیلد debug و release و انتشار خودکار خروجی‌ها.
+تست یونیت، لینت، بیلد debug و release با خروجی‌های قابل دانلود. پوش کردن
+تگ نسخه (`v*`) هم به‌صورت خودکار یک GitHub Release منتشر می‌کند.
 
 ### امضای نسخه Release
 

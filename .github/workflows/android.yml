@@ -3,6 +3,7 @@ name: Build Auralis APK
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
@@ -56,12 +57,13 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
 
       - name: Publish release
-        if: success() && github.ref == 'refs/heads/main'
+        if: success() && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Auralis v1.0.0
-          body: Auralis 1.0.0 — first public release.
+          tag_name: ${{ github.ref_name }}
+          name: Auralis ${{ github.ref_name }}
+          body: |
+            Automated release build of `${{ github.ref_name }}`.
+            See the [README](https://github.com/habiib-z/auralis#readme) for features and install instructions.
           files: |
-            app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
