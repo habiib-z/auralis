@@ -216,13 +216,17 @@ object SmartRuleCodec {
                 }
                 skipWhitespace()
             }
-            i++ // closing brace
-            rules += SmartRule(
-                field = SmartField.from(field),
-                operator = SmartOperator.from(op),
-                value = value,
-                valueTo = valueTo
-            )
+            // Only trust the object if it was properly closed; a truncated
+            // object must degrade, never yield a phantom rule.
+            if (i < json.length && json[i] == '}') {
+                i++
+                rules += SmartRule(
+                    field = SmartField.from(field),
+                    operator = SmartOperator.from(op),
+                    value = value,
+                    valueTo = valueTo
+                )
+            }
         }
         return rules
     }
