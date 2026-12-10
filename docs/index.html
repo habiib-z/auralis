@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Auralis — Offline Android Music Player</title>
+<meta name="description" content="Auralis is a local-first, fully offline Android music player. Kotlin, Jetpack Compose, Media3. Synced lyrics, real equalizer, smart playlists, 7 design systems, English & Persian." />
+<meta property="og:title" content="Auralis — Your music. Your device. Your rules." />
+<meta property="og:description" content="Local-first, offline Android music player with synced lyrics, equalizer, smart playlists and 7 design systems. EN & FA, MIT." />
+<meta property="og:image" content="https://habiib-z.github.io/auralis/assets/banner.png" />
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --accent:#7C5CFF; --accent2:#32D6E0;
+  --ink0:#05060A; --ink1:#0A0C13; --ink2:#11141C; --ink3:#171B25; --ink4:#1F2430; --ink5:#2A303E;
+  --tx:#F4F5FA; --tx2:#9AA1B4; --tx3:#636C82;
+  --pink:#FF6FB5; --peach:#FF9E7A; --green:#43D98B; --blue:#2979FF; --purple:#9B6BFF; --orange:#FFA23A;
+  --radius:22px; --maxw:1180px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink0); color:var(--tx);
+  font-family:'Inter','Vazirmatn',system-ui,sans-serif;
+  overflow-x:hidden; line-height:1.6;
+}
+html[lang="fa"] body{font-family:'Vazirmatn','Inter',system-ui,sans-serif}
+h1,h2,h3,.brand{font-family:'Outfit','Vazirmatn',sans-serif; letter-spacing:-.02em}
+html[lang="fa"] h1,html[lang="fa"] h2,html[lang="fa"] h3{letter-spacing:0}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.container{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+/* ---------- background FX ---------- */
+.bgfx{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.42;animation:drift 26s ease-in-out infinite alternate}
+.orb.o1{width:560px;height:560px;background:var(--accent);top:-180px;inset-inline-start:-120px}
+.orb.o2{width:460px;height:460px;background:var(--accent2);top:26%;inset-inline-end:-160px;animation-delay:-8s}
+.orb.o3{width:520px;height:520px;background:var(--pink);bottom:-200px;inset-inline-start:32%;animation-delay:-15s;opacity:.3}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,-60px) scale(1.15)}}
+.gridfx{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 30%,transparent 75%);
+          mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 30%,transparent 75%);}
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  background:rgba(6,7,12,.62);border-bottom:1px solid rgba(255,255,255,.07)}
+.nav-in{max-width:var(--maxw);margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:26px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px;padding:2px;border-radius:8px;background:linear-gradient(135deg,#0B0B12,#2A1145)}
+.eq i{width:4px;border-radius:2px;background:#7C5CFF;animation:eq 1.1s ease-in-out infinite}
+.eq i:nth-child(1){height:8px;background:#8AF0FF;animation-delay:0s}
+.eq i:nth-child(2){height:14px;animation-delay:.15s}
+.eq i:nth-child(3){height:20px;background:#B98CFF;animation-delay:.3s}
+.eq i:nth-child(4){height:14px;animation-delay:.45s}
+.eq i:nth-child(5){height:8px;background:#8AF0FF;animation-delay:.6s}
+.eq .dot{width:5px;height:5px;border-radius:50%;background:#7C5CFF;align-self:flex-start;margin-bottom:1px;animation:none}
+@keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.25)}}
+.nav-links{display:flex;gap:22px;margin-inline-start:auto;font-size:14.5px;color:var(--tx2)}
+.nav-links a{transition:color .2s}
+.nav-links a:hover{color:var(--tx)}
+.nav-cta{display:flex;align-items:center;gap:10px}
+.gh-btn{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 16px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);transition:.25s}
+.gh-btn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+.lang-btn{font-family:'Vazirmatn';font-weight:700;font-size:14px;padding:8px 14px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.16);background:linear-gradient(135deg,rgba(124,92,255,.25),rgba(50,214,224,.2));color:var(--tx);transition:.25s}
+.lang-btn:hover{transform:translateY(-1px)}
+@media(max-width:860px){.nav-links{display:none}}
+/* ---------- hero ---------- */
+.hero{position:relative;padding:150px 0 90px;min-height:92vh;display:flex;align-items:center}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;width:100%}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:100px;font-size:13.5px;font-weight:500;color:var(--tx2);
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);margin-bottom:26px}
+.pill .v{color:var(--accent2);font-weight:700}
+.pill .sep{opacity:.35}
+h1.title{font-size:clamp(40px,5.4vw,66px);font-weight:800;line-height:1.08;margin-bottom:22px}
+.grad{background:linear-gradient(92deg,var(--accent) 0%,var(--purple) 45%,var(--accent2) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font-size:17.5px;color:var(--tx2);max-width:560px;margin-bottom:34px}
+.hero-sub b{color:var(--tx);font-weight:600}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:40px}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;padding:14px 26px;border-radius:16px;transition:.25s;cursor:pointer}
+.btn-primary{color:#fff;background:linear-gradient(135deg,var(--accent),var(--blue) 55%,var(--accent2));
+  box-shadow:0 10px 34px -8px var(--accent)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 44px -8px var(--accent)}
+.btn-ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--tx)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.btn svg{width:19px;height:19px;flex:none}
+.hero-stats{display:flex;gap:38px;flex-wrap:wrap}
+.hstat .n{font-family:'Outfit';font-size:26px;font-weight:800;color:var(--tx)}
+.hstat .l{font-size:12.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.09em}
+html[lang="fa"] .hstat .l{letter-spacing:0}
+/* hero phones */
+.phones{position:relative;height:620px;perspective:1400px}
+.phone{position:absolute;width:262px;border-radius:38px;border:7px solid #1B1E28;background:#0B0D13;overflow:hidden;
+  box-shadow:0 40px 80px -20px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06),0 30px 90px -30px var(--accent)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone.p1{top:8px;inset-inline-start:8%;transform:rotate(-7deg);height:540px;z-index:2;animation:float 7s ease-in-out infinite}
+.phone.p2{top:70px;inset-inline-end:4%;transform:rotate(6deg);height:500px;z-index:1;animation:float 9s ease-in-out infinite reverse;box-shadow:0 40px 80px -20px rgba(0,0,0,.75),0 30px 90px -30px var(--accent2)}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -16px}}
+html[dir="rtl"] .phone.p1{transform:rotate(7deg)}
+html[dir="rtl"] .phone.p2{transform:rotate(-6deg)}
+.glow-ring{position:absolute;inset-inline-start:16%;top:120px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent) 0%,transparent 65%);opacity:.35;filter:blur(60px);z-index:0}
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr}
+  .phones{height:480px;max-width:520px;margin:10px auto 0;width:100%}
+  .phone{width:225px}
+  .hero{padding-top:120px}
+}
+/* ---------- section base ---------- */
+section{padding:96px 0;position:relative}
+.sec-head{max-width:720px;margin-bottom:54px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent2);margin-bottom:16px}
+html[lang="fa"] .kicker{letter-spacing:0}
+.kicker::before{content:"";width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.15;margin-bottom:14px}
+.sec-sub{font-size:16.5px;color:var(--tx2)}
+/* ---------- features ---------- */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:980px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.feat-grid{grid-template-columns:1fr}}
+.card{position:relative;border-radius:var(--radius);padding:26px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:.3s}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;opacity:.7;
+  background:linear-gradient(90deg,var(--c1),var(--c2))}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03))}
+.ficon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;
+  background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 8px 24px -6px var(--c1)}
+.ficon svg{width:22px;height:22px;color:#fff}
+.card h3{font-size:17.5px;margin-bottom:9px}
+.card p{font-size:14.5px;color:var(--tx2)}
+/* ---------- themes ---------- */
+.theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:980px){.theme-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.theme-grid{grid-template-columns:1fr}}
+.tcard{border-radius:var(--radius);padding:20px;cursor:pointer;border:1px solid rgba(255,255,255,.09);transition:.3s;position:relative;overflow:hidden}
+.tcard:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.2)}
+.tcard.active{border-color:var(--tc);box-shadow:0 14px 40px -14px var(--tc)}
+.tcard .swatch{height:86px;border-radius:16px;margin-bottom:16px;position:relative;overflow:hidden;background:var(--tb)}
+.tcard .swatch::after{content:"";position:absolute;inset-inline-start:16px;bottom:-8px;display:flex;width:88px;height:60px;
+  background:linear-gradient(to top,var(--tc) 0%,var(--tc2) 100%);border-radius:12px 12px 0 0;opacity:.9}
+.tcard .swatch i{position:absolute;top:14px;inset-inline-end:16px;width:12px;height:12px;border-radius:50%;background:var(--tc);box-shadow:0 0 14px var(--tc)}
+.tcard h3{font-size:16.5px;margin-bottom:4px}
+.tcard .tg{font-size:13px;color:var(--tx2);min-height:2.4em}
+.tcard .hex{display:inline-block;margin-top:12px;font-size:11.5px;font-family:monospace;color:var(--tc);
+  border:1px solid rgba(255,255,255,.12);padding:3px 10px;border-radius:8px;background:rgba(255,255,255,.04)}
+.theme-hint{margin-top:26px;font-size:14px;color:var(--tx3)}
+.theme-hint b{color:var(--accent2)}
+/* ---------- screenshots ---------- */
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+@media(max-width:980px){.shots{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.shots{grid-template-columns:1fr;max-width:340px;margin:0 auto}}
+.shot{text-align:center}
+.shot .frame{border-radius:34px;border:6px solid #1B1E28;overflow:hidden;background:#0B0D13;aspect-ratio:768/1344;
+  box-shadow:0 30px 60px -18px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06);transition:.3s}
+.shot:hover .frame{transform:translateY(-6px) scale(1.015);box-shadow:0 36px 70px -18px rgba(0,0,0,.85),0 20px 70px -20px var(--accent)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shot .cap{margin-top:14px;font-size:14px;font-weight:600;color:var(--tx)}
+.shot .cap span{display:block;font-weight:400;font-size:12.5px;color:var(--tx3)}
+/* ---------- audio band ---------- */
+.band{border-radius:28px;border:1px solid rgba(255,255,255,.09);overflow:hidden;position:relative;
+  background:linear-gradient(120deg,rgba(124,92,255,.16),rgba(41,121,255,.12) 45%,rgba(50,214,224,.14));padding:52px 46px}
+.band-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+@media(max-width:900px){.band-grid{grid-template-columns:1fr}}
+.band h2{font-size:clamp(26px,3vw,36px);margin-bottom:12px}
+.band p{color:var(--tx2);font-size:16px;max-width:520px}
+.chiprow{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{font-size:13px;font-weight:600;padding:8px 16px;border-radius:100px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(5,6,10,.45);color:var(--tx)}
+.visualizer{display:flex;align-items:flex-end;gap:6px;height:150px;justify-content:center}
+.visualizer i{width:14px;border-radius:8px 8px 3px 3px;background:linear-gradient(to top,var(--accent),var(--accent2));
+  animation:vz 1.15s ease-in-out infinite alternate;opacity:.9}
+.visualizer i:nth-child(1){height:36%;animation-delay:0s}.visualizer i:nth-child(2){height:66%;animation-delay:.1s}
+.visualizer i:nth-child(3){height:48%;animation-delay:.2s}.visualizer i:nth-child(4){height:88%;animation-delay:.3s}
+.visualizer i:nth-child(5){height:58%;animation-delay:.4s}.visualizer i:nth-child(6){height:96%;animation-delay:.5s}
+.visualizer i:nth-child(7){height:44%;animation-delay:.6s}.visualizer i:nth-child(8){height:74%;animation-delay:.7s}
+.visualizer i:nth-child(9){height:30%;animation-delay:.8s}.visualizer i:nth-child(10){height:60%;animation-delay:.9s}
+.visualizer i:nth-child(11){height:82%;animation-delay:1s}.visualizer i:nth-child(12){height:40%;animation-delay:1.1s}
+@keyframes vz{from{transform:scaleY(.5)}to{transform:scaleY(1.08)}}
+/* ---------- releases ---------- */
+.rel-list{display:flex;flex-direction:column;gap:22px}
+.rel{border-radius:var(--radius);border:1px solid rgba(255,255,255,.09);padding:30px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));position:relative;overflow:hidden}
+.rel.latest{border-color:rgba(124,92,255,.5);box-shadow:0 20px 60px -24px var(--accent)}
+.rel-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.rel-tag{font-family:monospace;font-weight:700;font-size:15px;color:#fff;padding:6px 14px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--blue))}
+.rel-name{font-weight:700;font-size:17px}
+.rel-date{font-size:13px;color:var(--tx3);margin-inline-start:auto}
+.rel-badge{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);
+  border:1px solid rgba(50,214,224,.4);padding:4px 10px;border-radius:100px}
+.rel-body{color:var(--tx2);font-size:14.5px;margin:12px 0 20px;white-space:pre-line}
+.rel-assets{display:flex;flex-wrap:wrap;gap:12px}
+.asset{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:13px;font-size:14px;font-weight:600;
+  border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);transition:.25s}
+.asset:hover{background:rgba(255,255,255,.11);transform:translateY(-2px)}
+.asset.dl{background:linear-gradient(135deg,rgba(124,92,255,.3),rgba(41,121,255,.28));border-color:rgba(124,92,255,.55)}
+.asset .sz{font-size:12px;color:var(--tx3);font-weight:400}
+.asset svg{width:17px;height:17px}
+.rel-empty{font-size:14px;color:var(--tx3)}
+/* ---------- build ---------- */
+.build-grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+@media(max-width:900px){.build-grid{grid-template-columns:1fr}}
+.codebox{border-radius:18px;border:1px solid rgba(255,255,255,.1);background:#0A0C13;overflow:hidden}
+.codebox .cb-head{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.codebox .cb-head .d{width:11px;height:11px;border-radius:50%}
+.codebox .cb-head .t{margin-inline-start:8px;font-size:12.5px;color:var(--tx3);font-family:monospace}
+.copy{margin-inline-start:auto;background:none;border:1px solid rgba(255,255,255,.14);color:var(--tx2);font-size:12px;
+  padding:5px 12px;border-radius:8px;cursor:pointer;font-family:inherit;transition:.2s}
+.copy:hover{color:var(--tx);background:rgba(255,255,255,.08)}
+.codebox pre{direction:ltr;text-align:left;padding:20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13.5px;
+  line-height:1.75;color:#C9D2E8;overflow-x:auto}
+.codebox pre .c1{color:#8AF0FF}.codebox pre .c2{color:#B98CFF}
+.reqs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.step-list{display:flex;flex-direction:column;gap:18px}
+.step{display:flex;gap:16px}
+.step .n{flex:none;width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;
+  font-family:'Outfit';background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff}
+.step p{font-size:14.5px;color:var(--tx2);padding-top:5px}
+.step p b{color:var(--tx)}
+/* ---------- footer ---------- */
+footer{border-top:1px solid rgba(255,255,255,.07);padding:54px 0 40px;background:rgba(5,6,10,.7)}
+.foot-grid{display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}
+.foot-links{display:flex;gap:22px;font-size:14px;color:var(--tx2);flex-wrap:wrap}
+.foot-links a:hover{color:var(--tx)}
+.foot-note{margin-top:22px;font-size:13px;color:var(--tx3)}
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<div class="gridfx"></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <span class="eq"><i></i><i></i><i></i><i></i><i></i><span class="dot"></span></span>
+      <span>Auralis</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#themes" data-i18n="nav.themes">Themes</a>
+      <a href="#screenshots" data-i18n="nav.shots">Screenshots</a>
+      <a href="#releases" data-i18n="nav.releases">Releases</a>
+      <a href="#build" data-i18n="nav.build">Build</a>
+    </div>
+    <div class="nav-cta">
+      <button class="lang-btn" id="langBtn" title="Switch language">فا</button>
+      <a class="gh-btn" href="https://github.com/habiib-z/auralis" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="17" height="17" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="container hero-grid">
+    <div>
+      <span class="pill">
+        <span class="v">v1.0.0</span><span class="sep">·</span>MIT<span class="sep">·</span>Android 8.0+<span class="sep">·</span>~4 MB
+      </span>
+      <h1 class="title"><span data-i18n="hero.t1">Your music.</span><br><span data-i18n="hero.t2">Your device.</span> <span class="grad" data-i18n="hero.t3">Your rules.</span></h1>
+      <p class="hero-sub" data-i18n="hero.sub">Auralis is a <b>local-first, fully offline</b> Android music player — synced lyrics, a real equalizer, smart playlists and <b>seven complete design systems</b>. No account, no analytics, no uploads.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/habiib-z/auralis/releases/latest" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="hero.dl">Download APK</span>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/habiib-z/auralis" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" width="19" height="19" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span data-i18n="hero.gh">View on GitHub</span>
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="n" id="stStars">—</div><div class="l" data-i18n="hero.stars">Stars</div></div>
+        <div class="hstat"><div class="n" id="stForks">—</div><div class="l" data-i18n="hero.forks">Forks</div></div>
+        <div class="hstat"><div class="n" id="stVer">1.0.0</div><div class="l" data-i18n="hero.version">Version</div></div>
+        <div class="hstat"><div class="n">7</div><div class="l" data-i18n="hero.themes">Themes</div></div>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="glow-ring"></div>
+      <div class="phone p1"><img src="assets/shot-nowplaying.png" alt="Auralis Now Playing screen" /></div>
+      <div class="phone p2"><img src="assets/shot-lyrics.png" alt="Auralis lyrics screen" /></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= FEATURES ================= -->
+<section id="features">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker" data-i18n="feat.kicker">Features</span>
+      <h2 class="sec-title"><span data-i18n="feat.title">Everything a music player should be.</span></h2>
+      <p class="sec-sub" data-i18n="feat.sub">Built on the modern Android stack — Kotlin, Jetpack Compose, Media3, Room, Hilt — with zero compromises on privacy.</p>
+    </div>
+    <div class="feat-grid" id="featGrid"></div>
+  </div>
+</section>
+
+<!-- ================= THEMES ================= -->
+<section id="themes" style="background:linear-gradient(180deg,transparent,rgba(124,92,255,.05),transparent)">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker" data-i18n="th.kicker">Design systems</span>
+      <h2 class="sec-title" data-i18n="th.title">Seven themes. Seven personalities.</h2>
+      <p class="sec-sub" data-i18n="th.sub">Each theme carries its own colors, corner language, typography and motion — switchable live, no restart.</p>
+    </div>
+    <div class="theme-grid" id="themeGrid"></div>
+    <p class="theme-hint reveal" data-i18n="th.hint">Click any theme to repaint this whole page — exactly how the app repaints itself.</p>
+  </div>
+</section>
+
+<!-- ================= SCREENSHOTS ================= -->
+<section id="screenshots">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker" data-i18n="sh.kicker">Screens</span>
+      <h2 class="sec-title" data-i18n="sh.title">Made to be looked at.</h2>
+      <p class="sec-sub" data-i18n="sh.sub">Artwork aura, glass surfaces and a waveform seekbar — the interface reacts to your music.</p>
+    </div>
+    <div class="shots">
+      <div class="shot reveal"><div class="frame"><img loading="lazy" src="assets/shot-nowplaying.png" alt="Now Playing" /></div>
+        <div class="cap"><span data-i18n="sh.c1n">Now Playing</span><span data-i18n="sh.c1d">waveform seekbar · artwork aura</span></div></div>
+      <div class="shot reveal"><div class="frame"><img loading="lazy" src="assets/shot-library.png" alt="Library" /></div>
+        <div class="cap"><span data-i18n="sh.c2n">Library</span><span data-i18n="sh.c2d">fast scanner · smart playlists</span></div></div>
+      <div class="shot reveal"><div class="frame"><img loading="lazy" src="assets/shot-lyrics.png" alt="Lyrics" /></div>
+        <div class="cap"><span data-i18n="sh.c3n">Lyrics</span><span data-i18n="sh.c3d">synced highlight · .lrc · lrclib.net</span></div></div>
+      <div class="shot reveal"><div class="frame"><img loading="lazy" src="assets/shot-stats.png" alt="Stats" /></div>
+        <div class="cap"><span data-i18n="sh.c4n">Listening Stats</span><span data-i18n="sh.c4d">daily charts · year in review</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AUDIO BAND ================= -->
+<section style="padding-top:20px">
+  <div class="container">
+    <div class="band reveal">
+      <div class="band-grid">
+        <div>
+          <h2 data-i18n="band.title">Sound, exactly how you like it.</h2>
+          <p data-i18n="band.sub">A real equalizer with presets, bass and treble, channel balance, loudness normalization, playback speed, an A–B loop, a sleep timer and a live visualizer.</p>
+          <div class="chiprow">
+            <span class="chip">Equalizer</span><span class="chip">Bass / Treble</span><span class="chip">Balance</span>
+            <span class="chip">Loudness</span><span class="chip">Speed</span><span class="chip">A–B Loop</span>
+            <span class="chip">Sleep timer</span><span class="chip">Visualizer</span>
+          </div>
+        </div>
+        <div class="visualizer" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RELEASES ================= -->
+<section id="releases">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker" data-i18n="rel.kicker">Releases</span>
+      <h2 class="sec-title" data-i18n="rel.title">Latest builds, straight from CI.</h2>
+      <p class="sec-sub" data-i18n="rel.sub">Every push to main runs tests, lint and release builds — and publishes the APK here.</p>
+    </div>
+    <div class="rel-list" id="relList">
+      <span class="rel-empty" data-i18n="rel.loading">Loading releases from GitHub…</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUILD ================= -->
+<section id="build" style="padding-bottom:120px">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker" data-i18n="bd.kicker">Open source</span>
+      <h2 class="sec-title" data-i18n="bd.title">Build it yourself.</h2>
+      <p class="sec-sub" data-i18n="bd.sub">The whole project — source, CI and signed-release pipeline — lives in one repository, MIT licensed.</p>
+    </div>
+    <div class="build-grid">
+      <div class="reveal">
+        <div class="reqs">
+          <span class="chip">JDK 17</span><span class="chip">Android SDK 35</span><span class="chip">Gradle 8.9</span><span class="chip">Kotlin 2.0</span>
+        </div>
+        <div class="codebox">
+          <div class="cb-head">
+            <span class="d" style="background:#FF5A6E"></span><span class="d" style="background:#FFA23A"></span><span class="d" style="background:#43D98B"></span>
+            <span class="t">terminal</span>
+            <button class="copy" id="copyBtn" data-i18n="bd.copy">Copy</button>
+          </div>
+          <pre id="codeBlock"><span class="c1">git</span> clone https://github.com/habiib-z/auralis.git
+<span class="c1">cd</span> auralis
+<span class="c2">echo</span> "sdk.dir=<span class="c1">$HOME</span>/Android/Sdk" &gt; local.properties
+./gradlew assembleDebug</pre>
+        </div>
+      </div>
+      <div class="step-list reveal">
+        <div class="step"><span class="n">1</span><p data-i18n="bd.s1"><b>Fork & clone</b> the repository, then point Gradle to your Android SDK.</p></div>
+        <div class="step"><span class="n">2</span><p data-i18n="bd.s2"><b>Run the tests</b> — the CI runs the same suite on every push.</p></div>
+        <div class="step"><span class="n">3</span><p data-i18n="bd.s3"><b>Build</b> the debug APK, or supply a keystore for signed releases.</p></div>
+        <div class="step"><span class="n">4</span><p data-i18n="bd.s4"><b>Open a PR</b> — keep the offline-first promise: no trackers, no analytics.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <a class="brand" href="#top">
+        <img src="assets/logo.svg" width="34" height="34" alt="Auralis logo" style="border-radius:9px" />
+        <span>Auralis</span>
+      </a>
+      <div class="foot-links">
+        <a href="https://github.com/habiib-z/auralis" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/habiib-z/auralis/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/habiib-z/auralis/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/habiib-z/auralis/blob/main/README.md">README</a>
+        <a href="https://github.com/habiib-z/auralis/blob/main/README.fa.md">راهنمای فارسی</a>
+        <a href="https://github.com/habiib-z/auralis/blob/main/LICENSE">MIT License</a>
+      </div>
+    </div>
+    <p class="foot-note" data-i18n="foot.note">Auralis — your music, your device, your rules. Built with Kotlin, Compose and care. If you like it, a star means a lot.</p>
+  </div>
+</footer>
+
+<script>
+/* ================= i18n ================= */
+const I18N = {
+  en: {
+    'nav.features':'Features','nav.themes':'Themes','nav.shots':'Screenshots','nav.releases':'Releases','nav.build':'Build',
+    'hero.t1':'Your music.','hero.t2':'Your device.','hero.t3':'Your rules.',
+    'hero.sub':'Auralis is a <b>local-first, fully offline</b> Android music player — synced lyrics, a real equalizer, smart playlists and <b>seven complete design systems</b>. No account, no analytics, no uploads.',
+    'hero.dl':'Download APK','hero.gh':'View on GitHub','hero.stars':'Stars','hero.forks':'Forks','hero.version':'Version','hero.themes':'Themes',
+    'feat.kicker':'Features','feat.title':'Everything a music player should be.',
+    'feat.sub':'Built on the modern Android stack — Kotlin, Jetpack Compose, Media3, Room, Hilt — with zero compromises on privacy.',
+    'th.kicker':'Design systems','th.title':'Seven themes. Seven personalities.',
+    'th.sub':'Each theme carries its own colors, corner language, typography and motion — switchable live, no restart.',
+    'th.hint':'Click any theme to repaint this whole page — exactly how the app repaints itself.',
+    'sh.kicker':'Screens','sh.title':'Made to be looked at.',
+    'sh.sub':'Artwork aura, glass surfaces and a waveform seekbar — the interface reacts to your music.',
+    'sh.c1n':'Now Playing','sh.c1d':'waveform seekbar · artwork aura','sh.c2n':'Library','sh.c2d':'fast scanner · smart playlists',
+    'sh.c3n':'Lyrics','sh.c3d':'synced highlight · .lrc · lrclib.net','sh.c4n':'Listening Stats','sh.c4d':'daily charts · year in review',
+    'band.title':'Sound, exactly how you like it.',
+    'band.sub':'A real equalizer with presets, bass and treble, channel balance, loudness normalization, playback speed, an A–B loop, a sleep timer and a live visualizer.',
+    'rel.kicker':'Releases','rel.title':'Latest builds, straight from CI.',
+    'rel.sub':'Every push to main runs tests, lint and release builds — and publishes the APK here.',
+    'rel.loading':'Loading releases from GitHub…','rel.latest':'Latest','rel.source':'Source code (zip)','rel.fail':'Showing the latest known release — live sync from GitHub is temporarily unavailable.',
+    'rel.noAssets':'No assets attached yet — see the GitHub release page.',
+    'bd.kicker':'Open source','bd.title':'Build it yourself.',
+    'bd.sub':'The whole project — source, CI and signed-release pipeline — lives in one repository, MIT licensed.',
+    'bd.copy':'Copy','bd.copied':'Copied!',
+    'bd.s1':'<b>Fork & clone</b> the repository, then point Gradle to your Android SDK.',
+    'bd.s2':'<b>Run the tests</b> — the CI runs the same suite on every push.',
+    'bd.s3':'<b>Build</b> the debug APK, or supply a keystore for signed releases.',
+    'bd.s4':'<b>Open a PR</b> — keep the offline-first promise: no trackers, no analytics.',
+    'foot.note':'Auralis — your music, your device, your rules. Built with Kotlin, Compose and care. If you like it, a star means a lot.',
+    FEATURES: [
+      ['Offline by design','No account, no analytics, no background upload. Your library, stats and settings never leave the device.','#43D98B','#3ED598','M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1 14.5-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4Z'],
+      ['Seven design systems','Aurora, Luxury Gold, Scandinavian, Dynamic, Soft UI, AMOLED, Experimental — switchable live, no restart.','#7C5CFF','#B98CFF','M12 3a9 9 0 1 0 9 9 4.5 4.5 0 0 1-5-5 4.5 4.5 0 0 1-4-4Z'],
+      ['Synced lyrics','Embedded ID3/FLAC lyrics, local .lrc files and optional lrclib.net lookup with line highlighting.','#32D6E0','#8AF0FF','M4 5h16M4 9h10M4 13h16M4 17h8'],
+      ['Real equalizer','Presets, bass and treble, balance, loudness normalization, speed and a live visualizer.','#FF6FB5','#FFA23A','M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4'],
+      ['Smart playlists','Rule-based collections that build themselves, plus tag editing and a fast folder browser.','#2979FF','#38C8F0','M4 6h16M4 12h16M4 18h10'],
+      ['Multi-select magic','Long-press to select many tracks — play, shuffle, queue, playlist, favorite, share or delete them all at once.','#9B6BFF','#7C5CFF','M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9'],
+      ['Stats & Wrapped','Listening history, per-day charts and a year-in-review screen for your musical year.','#FFA23A','#FF9E7A','M3 3v18h18M7 15v3M12 10v8M17 6v12'],
+      ['Widgets & Quick Tile','Compact, medium and large home-screen widgets plus a Quick Settings tile and lock-screen artwork.','#38C8F0','#2979FF','M4 5h16v10H4zM2 19h9M13 19h9'],
+      ['Encrypted backup','Export everything to one file — optionally encrypted with PBKDF2 + AES-GCM. Restore anywhere.','#3ED598','#43D98B','M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6Z']
+    ],
+    THEMES: [
+      ['Aurora','Vivid blue · black & white','#2979FF','#38C8F0','#0A0C12'],
+      ['Luxury Gold','Black marble · champagne','#D9B45B','#F2D48A','#070605'],
+      ['Scandinavian','Paper · sage · calm','#84A98C','#A9C5AF','#16181A'],
+      ['Dynamic','Material You · wallpaper','#6C8DFF','#7C9AFF','#10131B'],
+      ['Soft UI','Pillowy neumorphic calm','#7C9AFF','#A3B8FF','#12141C'],
+      ['AMOLED','Pure black · zero noise','#F4F6FB','#9AA3B8','#000000'],
+      ['Experimental','Deep-space glass · gradients','#7C3AED','#22D3EE','#0B0714']
+    ]
+  },
+  fa: {
+    'nav.features':'امکانات','nav.themes':'تم‌ها','nav.shots':'تصاویر','nav.releases':'نسخه‌ها','nav.build':'بیلد',
+    'hero.t1':'موسیقیِ شما.','hero.t2':'دستگاهِ شما.','hero.t3':'قوانینِ شما.',
+    'hero.sub':'آورالیس یک پخش‌کننده موسیقی <b>کاملاً آفلاین و محلی</b> برای اندروید است — متن ترانه هم‌زمان‌شده، اکولایزر واقعی، پلی‌لیست هوشمند و <b>هفت سیستم طراحی کامل</b>. بدون حساب کاربری، بدون آنالیتیکس، بدون آپلود.',
+    'hero.dl':'دانلود APK','hero.gh':'دیدن در گیت‌هاب','hero.stars':'ستاره','hero.forks':'فورک','hero.version':'نسخه','hero.themes':'تم',
+    'feat.kicker':'امکانات','feat.title':'همه‌چیزی که یه پخش‌کننده باید باشه.',
+    'feat.sub':'روی استک مدرن اندروید ساخته شده — Kotlin، Jetpack Compose، Media3، Room، Hilt — با صفر سازش روی حریم خصوصی.',
+    'th.kicker':'سیستم‌های طراحی','th.title':'هفت تم، هفت شخصیت.',
+    'th.sub':'هر تم رنگ‌ها، زبان گوشه‌ها، تایپوگرافی و شخصیت حرکتی مخصوص خودش را دارد — با تعویض لحظه‌ای، بدون ری‌استارت.',
+    'th.hint':'روی هر تم کلیک کنید تا کل این صفحه همان‌طور که اپ خودش را رنگ می‌کند، رنگ بگیرد.',
+    'sh.kicker':'نماها','sh.title':'ساخته‌شده برای دیدن.',
+    'sh.sub':'هاله کاور، سطوح شیشه‌ای و سیک‌بار موجی — رابط کاربری با موسیقی شما هم‌نفس می‌شود.',
+    'sh.c1n':'صفحه پخش','sh.c1d':'سیک‌بار موجی · هاله کاور','sh.c2n':'کتابخانه','sh.c2d':'اسکنر سریع · پلی‌لیست هوشمند',
+    'sh.c3n':'متن ترانه','sh.c3d':'هایلایت هم‌زمان · .lrc · lrclib.net','sh.c4n':'آمار گوش‌دادن','sh.c4d':'نمودار روزانه · مرور یک‌سال',
+    'band.title':'صدا، دقیقاً همان‌طور که دوست دارید.',
+    'band.sub':'اکولایزر واقعی با پریست، بیس و تریبل، بالانس کانال، نرمال‌سازی بلندی، سرعت پخش، حلقه A–B، تایمر خواب و ویژوالایزر زنده.',
+    'rel.kicker':'نسخه‌ها','rel.title':'آخرین بیلدها، مستقیم از CI.',
+    'rel.sub':'هر push روی main تست، لینت و بیلد release را اجرا می‌کند — و APK را همین‌جا منتشر می‌کند.',
+    'rel.loading':'در حال دریافت نسخه‌ها از گیت‌هاب…','rel.latest':'آخرین','rel.source':'سورس‌کد (zip)','rel.fail':'آخرین نسخه شناخته‌شده نمایش داده می‌شود — هم‌رسانی زنده از گیت‌هاب فعلاً در دسترس نیست.',
+    'rel.noAssets':'فایلی پیوست نشده — صفحه Release در گیت‌هاب را ببینید.',
+    'bd.kicker':'متن‌باز','bd.title':'خودتان بیلدش کنید.',
+    'bd.sub':'کل پروژه — سورس، CI و خط لوله انتشار — در یک ریپوی MIT جمع است.',
+    'bd.copy':'کپی','bd.copied':'کپی شد!',
+    'bd.s1':'ریپو را <b>Fork و Clone</b> کنید و مسیر Android SDK را به Gradle بدهید.',
+    'bd.s2':'<b>تست‌ها را اجرا کنید</b> — CI همین مجموعه را روی هر push اجرا می‌کند.',
+    'bd.s3':'<b>بیلد بگیرید</b> — APK دیباگ، یا با کی‌استور، نسخه امضاشده.',
+    'bd.s4':'<b>PR باز کنید</b> — قول آفلاین-اول را نگه دارید: بدون ترکر، بدون آنالیتیکس.',
+    'foot.note':'آورالیس — موسیقیِ شما، دستگاهِ شما، قوانینِ شما. ساخته‌شده با Kotlin و دقت. اگر خوشتان آمد، یک ستاره خیلی معنی دارد.',
+    FEATURES: [
+      ['آفلاین به صورت طراحی‌شده','بدون حساب، بدون آنالیتیکس، بدون آپلود پس‌زمینه. کتابخانه و تنظیمات شما هرگز دستگاه را ترک نمی‌کنند.','#43D98B','#3ED598','M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1 14.5-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4Z'],
+      ['هفت سیستم طراحی','Aurora، Luxury Gold، Scandinavian، Dynamic، Soft UI، AMOLED و Experimental — با تعویض لحظه‌ای.','#7C5CFF','#B98CFF','M12 3a9 9 0 1 0 9 9 4.5 4.5 0 0 1-5-5 4.5 4.5 0 0 1-4-4Z'],
+      ['متن ترانه هم‌زمان','متن جاسازی‌شده ID3/FLAC، فایل‌های .lrc محلی و جست‌وجوی اختیاری lrclib.net با هایلایت خط‌به‌خط.','#32D6E0','#8AF0FF','M4 5h16M4 9h10M4 13h16M4 17h8'],
+      ['اکولایزر واقعی','پریست‌ها، بیس و تریبل، بالانس، نرمال‌سازی بلندی، سرعت پخش و ویژوالایزر زنده.','#FF6FB5','#FFA23A','M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4'],
+      ['پلی‌لیست هوشمند','مجموعه‌های قاعده‌مندی که خودشان ساخته می‌شوند، به‌علاوه تگ‌ادیتور و مرورگر سریع پوشه‌ها.','#2979FF','#38C8F0','M4 6h16M4 12h16M4 18h10'],
+      ['انتخاب گروهی','با نگه‌داشتن چند ترانه را انتخاب کنید — پخش، شافل، صف، پلی‌لیست، علاقه‌مندی، اشتراک یا حذف یک‌جا.','#9B6BFF','#7C5CFF','M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9'],
+      ['آمار و مرور سال','تاریخچه گوش‌دادن، نمودارهای روزانه و صفحه مرور یک‌سال موسیقی شما.','#FFA23A','#FF9E7A','M3 3v18h18M7 15v3M12 10v8M17 6v12'],
+      ['ویجت و Quick Tile','سه ویجت صفحه اصلی به‌علاوه تیل Quick Settings و کاور روی صفحه قفل.','#38C8F0','#2979FF','M4 5h16v10H4zM2 19h9M13 19h9'],
+      ['بکاپ رمزنگاری‌شده','همه‌چیز را در یک فایل خروجی بگیرید — با رمزنگاری اختیاری PBKDF2 + AES-GCM.','#3ED598','#43D98B','M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6Z']
+    ],
+    THEMES: [
+      ['Aurora','آبی پرانرژی · سیاه و سفید','#2979FF','#38C8F0','#0A0C12'],
+      ['Luxury Gold','مرمر مشکی · طلایی شامپاینی','#D9B45B','#F2D48A','#070605'],
+      ['Scandinavian','کاغذی · سب مریم‌گلی · آرام','#84A98C','#A9C5AF','#16181A'],
+      ['Dynamic','Material You · هم‌رنگ کاغذدیواری','#6C8DFF','#7C9AFF','#10131B'],
+      ['Soft UI','نئومورفیک نرم و بالشی','#7C9AFF','#A3B8FF','#12141C'],
+      ['AMOLED','مشکی خالص · بدون نویز','#F4F6FB','#9AA3B8','#000000'],
+      ['Experimental','شیشه فضایی · گرادیانی','#7C3AED','#22D3EE','#0B0714']
+    ]
+  }
+};
+
+const FEAT_ICONS = I18N.en.FEATURES.map(f => f[4]);
+
+function renderCards(lang){
+  const grid = document.getElementById('featGrid');
+  grid.innerHTML = I18N[lang].FEATURES.map((f,i)=>`
+    <div class="card reveal" style="--c1:${f[2]};--c2:${f[3]}">
+      <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${f[4]}"/></svg></div>
+      <h3>${f[0]}</h3><p>${f[1]}</p>
+    </div>`).join('');
+  const tg = document.getElementById('themeGrid');
+  tg.innerHTML = I18N[lang].THEMES.map((t,i)=>`
+    <div class="tcard reveal" data-i="${i}" style="--tc:${t[2]};--tc2:${t[3]};--tb:${t[4]}">
+      <div class="swatch"><i></i></div>
+      <h3>${t[0]}</h3><div class="tg">${t[1]}</div><span class="hex">${t[2]}</span>
+    </div>`).join('');
+  bindThemes();
+  observeReveals();
+}
+
+/* theme click -> repaint page */
+function bindThemes(){
+  document.querySelectorAll('.tcard').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const t = I18N[currentLang].THEMES[+el.dataset.i];
+      document.documentElement.style.setProperty('--accent', t[2]);
+      document.documentElement.style.setProperty('--accent2', t[3]);
+      document.querySelectorAll('.tcard').forEach(x=>x.classList.remove('active'));
+      el.classList.add('active');
+    });
+  });
+}
+
+/* ================= language ================= */
+let currentLang = 'en';
+function setLang(lang){
+  currentLang = lang;
+  const html = document.documentElement;
+  html.lang = lang;
+  html.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k = el.getAttribute('data-i18n');
+    if(I18N[lang][k]) el.innerHTML = I18N[lang][k];
+  });
+  document.getElementById('langBtn').textContent = lang === 'en' ? 'فا' : 'EN';
+  renderCards(lang);
+  renderReleases(lastReleases);
+  try{ localStorage.setItem('auralis-lang', lang); }catch(e){}
+}
+document.getElementById('langBtn').addEventListener('click',()=> setLang(currentLang==='en'?'fa':'en'));
+try{ const saved = localStorage.getItem('auralis-lang'); if(saved) currentLang = saved; else if(navigator.language && navigator.language.startsWith('fa')) currentLang='fa'; }catch(e){}
+
+/* ================= releases (live GitHub) ================= */
+let lastReleases = null;
+const REPO = 'habiib-z/auralis';
+const FALLBACK = {
+  tag:'v1.0.0', name:'Auralis v1.0.0', date:new Date('2026-12-10T00:00:00Z'), body:'Auralis 1.0.0 — first public release.\nLocal-first offline player · 7 design systems · synced lyrics · equalizer · smart playlists · EN/FA with RTL.',
+  assets:[{name:'auralis-v1.0.0.apk', size:4087113, dl:'https://github.com/habiib-z/auralis/releases/latest'}]
+};
+function fmtSize(b){ return (b/1048576).toFixed(1) + ' MB'; }
+function fmtDate(d){ return d.toLocaleDateString(currentLang==='fa'?'fa-IR':'en-US',{year:'numeric',month:'short',day:'numeric'}); }
+function cleanBody(s){ return (s||'').replace(/^#+\s*/gm,'').replace(/\r/g,''); }
+function renderReleases(list){
+  const box = document.getElementById('relList');
+  const rels = list && list.length ? list : (list ? null : null);
+  if(!list || !list.length){
+    if(list && list.length===0){ /* API ok, no releases yet -> fallback card */ }
+    box.innerHTML = relCard(FALLBACK, true) + `<span class="rel-empty">${I18N[currentLang]['rel.fail']}</span>`;
+    return;
+  }
+  box.innerHTML = list.slice(0,6).map((r,i)=>relCard({
+    tag:r.tag_name, name:r.name||r.tag_name, date:new Date(r.published_at||r.created_at),
+    body:cleanBody(r.body), assets:(r.assets||[]).map(a=>({name:a.name,size:a.size,dl:a.browser_download_url}))
+  }, i===0)).join('');
+}
+function relCard(r, latest){
+  const assets = r.assets && r.assets.length
+    ? r.assets.map(a=>`<a class="asset dl" href="${a.dl}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        ${a.name}<span class="sz">${fmtSize(a.size)}</span></a>`).join('')
+      + `<a class="asset" href="https://github.com/${REPO}/archive/refs/tags/${r.tag}.zip" target="_blank" rel="noopener">${I18N[currentLang]['rel.source']}</a>`
+    : `<a class="asset dl" href="https://github.com/${REPO}/releases/latest" target="_blank" rel="noopener">${I18N[currentLang]['hero.dl']}</a>
+       <span class="rel-empty">${I18N[currentLang]['rel.noAssets']}</span>`;
+  return `<div class="rel ${latest?'latest':''}">
+    <div class="rel-head">
+      <span class="rel-tag">${r.tag}</span>
+      <span class="rel-name">${r.name}</span>
+      ${latest?`<span class="rel-badge">${I18N[currentLang]['rel.latest']}</span>`:''}
+      <span class="rel-date">${fmtDate(r.date)}</span>
+    </div>
+    <div class="rel-body">${cleanBody(r.body)}</div>
+    <div class="rel-assets">${assets}</div>
+  </div>`;
+}
+async function loadReleases(){
+  try{
+    const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 7000);
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, {signal:ctl.signal});
+    clearTimeout(to);
+    if(!res.ok) throw new Error('http '+res.status);
+    const data = await res.json();
+    lastReleases = data; renderReleases(data);
+  }catch(e){ lastReleases = null; renderReleases(null); }
+}
+async function loadStats(){
+  try{
+    const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 7000);
+    const res = await fetch(`https://api.github.com/repos/${REPO}`, {signal:ctl.signal});
+    clearTimeout(to);
+    if(!res.ok) throw new Error('http');
+    const d = await res.json();
+    document.getElementById('stStars').textContent = d.stargazers_count ?? '—';
+    document.getElementById('stForks').textContent = d.forks_count ?? '—';
+    if(d.name) document.getElementById('stVer').textContent = '1.0.0';
+  }catch(e){ /* keep placeholders */ }
+}
+
+/* ================= reveal on scroll ================= */
+let io;
+function observeReveals(){
+  if(io) io.disconnect();
+  io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+
+/* ================= copy code ================= */
+document.getElementById('copyBtn').addEventListener('click',function(){
+  navigator.clipboard.writeText(document.getElementById('codeBlock').innerText).then(()=>{
+    const t=this.textContent; this.textContent=I18N[currentLang]['bd.copied'];
+    setTimeout(()=>this.textContent=I18N[currentLang]['bd.copy'],1600);
+  }).catch(()=>{});
+});
+
+/* ================= init ================= */
+setLang(currentLang);
+loadReleases();
+loadStats();
+observeReveals();
+</script>
+</body>
+</html>
